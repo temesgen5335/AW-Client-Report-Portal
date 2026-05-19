@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Client {
+  id                            String    @id @default(cuid())
+  client1Name                   String
+  client1Dob                    DateTime
+  client1Ssn4                   String
+  client2Name                   String?
+  client2Dob                    DateTime?
+  client2Ssn4                   String?
+  monthlyInflow                 Int
+  monthlyOutflow                Int
+  privateReserveTargetOverride  Int?
+  insuranceDeductibles          String    @default("[]")
+  trustAddress                  String?
+  trustValue                    Int?
+  accounts                      Account[]
+  reports                       Report[]
+  createdAt                     DateTime  @default(now())
+  updatedAt                     DateTime  @updatedAt
+}
+
+model Account {
+  id           String    @id @default(cuid())
+  clientId     String
+  client       Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  label        String
+  type         String
+  owner        String
+  last4        String?
+  interestRate Float?
+  order        Int       @default(0)
+  balances     Balance[]
+  createdAt    DateTime  @default(now())
+}
+
+model Report {
+  id                    String    @id @default(cuid())
+  clientId              String
+  client                Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  quarterLabel          String
+  reportDate            DateTime  @default(now())
+  privateReserveBalance Int       @default(0)
+  trustValueOverride    Int?
+  balances              Balance[]
+  createdAt             DateTime  @default(now())
+}
+
+model Balance {
+  id         String  @id @default(cuid())
+  reportId   String
+  report     Report  @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  accountId  String
+  account    Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  amount     Int
+  cashAmount Int?
+
+  @@unique([reportId, accountId])
+}
