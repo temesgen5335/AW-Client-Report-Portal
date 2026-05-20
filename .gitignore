@@ -51,3 +51,4 @@ next-env.d.ts
 
 # allow committing the example env
 !.env.example
+.env*.local
